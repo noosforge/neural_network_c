@@ -1,0 +1,11 @@
+# Ignore compiled executables
+my_arena
+run_tests
+*.out
+*.exe
+
+# Ignore object files (compiled .c files)
+*.o
+
+# Ignore OS generated files (like Mac's .DS_Store)
+.DS_Store
