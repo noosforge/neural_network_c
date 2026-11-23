@@ -1,0 +1,9 @@
+-Wall
+-Wextra
+-Wpedantic
+-std=c11
+-fsanitize=address
+-Iinclude
+-I./arena/include
+-I./activation/include
+-I./tensor/include
