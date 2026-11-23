@@ -1,0 +1,14 @@
+CC = clang
+CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -fsanitize=address
+INCLUDES = -Iarena/include -Itensor/include -Iactivation/include
+
+# The source files for the library
+SRC = arena/arena.c tensor/tensor.c activation/activation.c
+
+# The target for the tests
+test: 
+	$(CC) $(CFLAGS) $(INCLUDES) $(SRC) tests/test_main.c tests/test_arena.c tests/test_tensor.c tests/test_activation.c -o run_tests
+
+# The target for your main program (if you have one)
+main:
+	$(CC) $(CFLAGS) $(INCLUDES) $(SRC) main.c -o main
