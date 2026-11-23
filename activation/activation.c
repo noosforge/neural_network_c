@@ -31,3 +31,12 @@ void tensor_softmax(Tensor *tensor) {
     tensor->data[i] /= sum;
   }
 }
+
+void tensor_relu_backward(Tensor *grad, Tensor *forward_input) {
+  // if input <= 0 its 0, else input
+  for (int i = 0; i < grad->size; i++) {
+    if (forward_input->data[i] <= 0) {
+      forward_input->data[i] = 0;
+    }
+  }
+}
