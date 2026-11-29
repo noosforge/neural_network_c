@@ -3,7 +3,7 @@
 
 #include "tensor.h"
 
-void tensor_relu(Tensor *tensor);
-void tensor_softmax(Tensor *tensor);
+Tensor *tensor_relu(Arena *arena, Tensor *input);
+Tensor *tensor_softmax(Arena *arena, Tensor *input);
 
 #endif // !_ACTIVATION_H
