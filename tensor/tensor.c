@@ -36,6 +36,12 @@ void tensor_fill(Tensor *tensor, float value) {
   }
 }
 
+void tensor_zero(Tensor *tensor) {
+  for (int i = 0; i < tensor->size; i++) {
+    tensor->data[i] = 0.0f;
+  }
+}
+
 void tensor_print(Tensor *tensor) {
   for (int i = 0; i < tensor->shape[0]; i++) {
     printf("[");
@@ -75,4 +81,33 @@ Tensor *tensor_matmul(Arena *arena, Tensor *A, Tensor *B) {
   }
 
   return tensor_C;
+}
+
+void tensor_add_bias(Tensor *tensor, Tensor *bias) {
+  int rows = tensor->shape[0]; // 1
+  int cols = tensor->shape[1]; // H
+
+  for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
+      int idx = (i * cols) + j;
+      tensor->data[idx] += bias->data[j];
+    }
+  }
+}
+
+// (AB)^T = B^TA^T
+Tensor *tensor_transpose(Arena *arena, Tensor *tensor) {
+  int rows = tensor->shape[0];
+  int cols = tensor->shape[1];
+
+  Tensor *T = tensor_create(arena, rows, cols);
+
+  for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
+      // swap(cols and rows)
+      T->data[(j * rows) + i] = tensor->data[(i * cols) + j];
+    }
+  }
+
+  return T;
 }

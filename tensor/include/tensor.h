@@ -14,8 +14,14 @@ Tensor *tensor_create(Arena *arena, int rows, int cols);
 
 void tensor_fill(Tensor *tensor, float value);
 
+void tensor_zero(Tensor *tensor);
+
 void tensor_print(Tensor *tensor);
 
 Tensor *tensor_matmul(Arena *arena, Tensor *A, Tensor *B);
+
+void tensor_add_bias(Tensor *tensor, Tensor *bias);
+
+Tensor *tensor_transpose(Arena *arena, Tensor *tensor);
 
 #endif // !TENSOR_H
