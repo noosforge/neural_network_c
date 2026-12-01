@@ -5,5 +5,7 @@
 -fsanitize=address
 -Iinclude
 -I./arena/include
+-I./autodiff/include
+-I./network/include
 -I./activation/include
 -I./tensor/include
