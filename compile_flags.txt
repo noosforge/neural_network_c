@@ -7,5 +7,6 @@
 -I./arena/include
 -I./autodiff/include
 -I./network/include
+-I./optimizer/include
 -I./activation/include
 -I./tensor/include
