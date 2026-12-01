@@ -9,7 +9,7 @@ float tensor_cross_entropy(Tensor *probs, int target_index) {
     return -log(p_correct + epsilon);
 }
 
-void tensor_cross_entropy_grad(Tensor *probs, int target_index, Tensor *grad) {
+void tensor_softmax_cross_entropy_grad(Tensor *probs, int target_index, Tensor *grad) {
     // P_i probs_data[i]
     // T_i 1 if i == target_index, else 0
     // grad->data[i] = Pi - Ti
