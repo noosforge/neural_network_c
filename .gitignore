@@ -1,5 +1,5 @@
 # Ignore compiled executables
-my_arena
+main
 run_tests
 *.out
 *.exe
