@@ -7,7 +7,7 @@ SRC = arena/arena.c autodiff/autodiff.c network/network.c optimizer/optimizer.c 
 
 # The target for the tests
 test: 
-	$(CC) $(CFLAGS) $(INCLUDES) $(SRC) tests/test_main.c tests/test_arena.c tests/test_tensor.c tests/test_activation.c -o run_tests -lm
+	$(CC) $(CFLAGS) $(INCLUDES) $(SRC) tests/test_main.c tests/test_arena.c tests/test_tensor.c tests/test_activation.c tests/test_network.c -o run_tests -lm
 
 # The target for your main program
 main:

@@ -2,16 +2,32 @@
 
 void test_arena(void);
 void test_tensor(void);
+void test_activation(void);
+void test_network_forward(void);
+void test_network_backward(void);
+void test_network_update(void);
 
 int main(void) {
-  printf("Running tests...\n");
+    printf("Running tests...\n");
 
-  test_arena();
-  printf("  Arena tests passed.\n");
+    test_arena();
+    printf("  Arena tests passed.\n");
 
-  test_tensor();
-  printf("  Tensor tests passed.\n");
+    test_tensor();
+    printf("  Tensor tests passed.\n");
 
-  printf("All tests passed!\n");
-  return 0;
+    test_activation();
+    printf("  Activation tests passed.\n");
+
+    test_network_forward();
+    printf("  Network Forward tests passed.\n");
+
+    test_network_backward();
+    printf("  Network Backward tests passed.\n");
+
+    test_network_update();
+    printf("  Network update tests passed.\n");
+
+    printf("All tests passed!\n");
+    return 0;
 }

@@ -19,3 +19,5 @@ void test_softmax(void) {
 
     arena_free(a);
 }
+
+void test_activation(void) { test_softmax(); }
