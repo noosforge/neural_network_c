@@ -108,7 +108,8 @@ Tensor *tensor_transpose(Arena *arena, Tensor *tensor) {
     int rows = tensor->shape[0];
     int cols = tensor->shape[1];
 
-    Tensor *T = tensor_create(arena, rows, cols);
+    // Swap rows, cols
+    Tensor *T = tensor_create(arena, cols, rows);
 
     for (int i = 0; i < rows; i++) {
         for (int j = 0; j < cols; j++) {
