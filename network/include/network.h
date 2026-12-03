@@ -12,6 +12,14 @@
     second layer uses those features to make predictions
 */
 
+typedef struct {
+    int D, H, C;
+    Tensor *weights_hidden;
+    Tensor *bias_hidden;
+    Tensor *weights_output;
+    Tensor *bias_output;
+} Network;
+
 /*
  * FORWARD-PROPAGATION CACHE
  * we calcluate intermediate values. Some of them will be needed later for
@@ -37,11 +45,11 @@ typedef struct {
     Tensor *grad_bias_output;
 } NetworkGradients;
 
-NetworkCache network_forward(Arena *arena, Tensor *input, Tensor *weights_hidden,
-                             Tensor *bias_hidden, Tensor *weights_output, Tensor *bias_output,
-                             int target_index);
+Network *network_create(Arena *param_arena, int D, int H, int C);
 
-NetworkGradients network_backward(Arena *arena, Tensor *input, Tensor *weights_output,
+NetworkCache network_forward(Arena *scratch_arena, Network *net, Tensor *input, int target_index);
+
+NetworkGradients network_backward(Arena *scratch_arena, Network *net, Tensor *input,
                                   NetworkCache *forward_cache, int target_index);
 
 #endif // !NETWORK_H

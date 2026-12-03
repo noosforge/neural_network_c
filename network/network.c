@@ -1,7 +1,10 @@
 #include "network.h"
 #include "activation.h"
+#include "arena.h"
 #include "autodiff.h"
+#include "optimizer.h"
 #include "tensor.h"
+#include <stdlib.h>
 
 /*
     We have two trainable layers:
@@ -12,31 +15,44 @@
     second layer uses those features to make predictions
 */
 
-NetworkCache network_forward(Arena *arena, Tensor *input, Tensor *weights_hidden,
-                             Tensor *bias_hidden, Tensor *weights_output, Tensor *bias_output,
-                             int target_index) {
+Network *network_create(Arena *param_arena, int D, int H, int C) {
+    Network *net = malloc(sizeof(Network));
+    net->D = D;
+    net->H = H;
+    net->C = C;
+
+    net->weights_hidden = tensor_create(param_arena, D, H);
+    net->bias_hidden = tensor_create(param_arena, 1, H);
+    net->weights_output = tensor_create(param_arena, H, C);
+    net->bias_output = tensor_create(param_arena, 1, C);
+
+    return net;
+}
+
+NetworkCache network_forward(Arena *scratch_arena, Network *net, Tensor *input, int target_index) {
 
     NetworkCache forward_cache = {0};
 
     // First Linear transformation
     // Z_1 = (X * W_1) + B_1
-    forward_cache.hidden_logits = tensor_matmul(arena, input, weights_hidden);
+    forward_cache.hidden_logits = tensor_matmul(scratch_arena, input, net->weights_hidden);
     // Add the bais
-    tensor_add_bias(forward_cache.hidden_logits, bias_hidden);
+    tensor_add_bias(forward_cache.hidden_logits, net->bias_hidden);
 
     // A_1 = ReLU(Z_1) -> introduces non-linearity
     // ReLU = max(0, x)
-    forward_cache.hidden_output = tensor_relu(arena, forward_cache.hidden_logits);
+    forward_cache.hidden_output = tensor_relu(scratch_arena, forward_cache.hidden_logits);
 
     // Second Linear transformation
     // Z_2 = (A_1 * W_2) + B_2
-    forward_cache.output_logits = tensor_matmul(arena, forward_cache.hidden_output, weights_output);
+    forward_cache.output_logits =
+        tensor_matmul(scratch_arena, forward_cache.hidden_output, net->weights_output);
     // Add the second bias
-    tensor_add_bias(forward_cache.output_logits, bias_output);
+    tensor_add_bias(forward_cache.output_logits, net->bias_output);
 
     // Apply SOFTMAX -> coverts logits to probabilities. Sum to 1.
     // largest_probability is our predicted class.
-    forward_cache.predictions = tensor_softmax(arena, forward_cache.output_logits);
+    forward_cache.predictions = tensor_softmax(scratch_arena, forward_cache.output_logits);
 
     // Calculate the Cross_Entropy_Loss => compare the predictions against the correct class
     // e.g predictions = [0.1, 0.7, 0.2] and the correct class is 1:
@@ -47,7 +63,7 @@ NetworkCache network_forward(Arena *arena, Tensor *input, Tensor *weights_hidden
     return forward_cache;
 }
 
-NetworkGradients network_backward(Arena *arena, Tensor *input, Tensor *weights_output,
+NetworkGradients network_backward(Arena *scratch_arena, Network *net, Tensor *input,
                                   NetworkCache *forward_cache, int target_index) {
 
     NetworkGradients gradients = {0};
@@ -61,7 +77,7 @@ NetworkGradients network_backward(Arena *arena, Tensor *input, Tensor *weights_o
     //  Result is:
     //   dL/dZ2_k = P_k - T_k
     Tensor *grad_output_logits =
-        tensor_create(arena, 1, forward_cache->predictions->shape[1]); // (1 * C)
+        tensor_create(scratch_arena, 1, forward_cache->predictions->shape[1]); // (1 * C)
     tensor_softmax_cross_entropy_grad(forward_cache->predictions, target_index, grad_output_logits);
 
     // Step 2: G_W2= A^T * G2
@@ -70,23 +86,24 @@ NetworkGradients network_backward(Arena *arena, Tensor *input, Tensor *weights_o
     // G2 = (1 * C)
     // Result is (H * C)
     // Transpose is needed so the shapes match
-    Tensor *hidden_output_transposed = tensor_transpose(arena, forward_cache->hidden_logits);
+    Tensor *hidden_output_transposed =
+        tensor_transpose(scratch_arena, forward_cache->hidden_logits);
     gradients.grad_weights_output =
-        tensor_matmul(arena, hidden_output_transposed, grad_output_logits);
+        tensor_matmul(scratch_arena, hidden_output_transposed, grad_output_logits);
 
     // Step 3: G_b2 = Gz2
     // Proved from chain rule where, dZ2/db2 = 1
     //  Just a copy
-    gradients.grad_bias_output = tensor_copy(arena, grad_output_logits);
+    gradients.grad_bias_output = tensor_copy(scratch_arena, grad_output_logits);
 
     // Step 4: G_A1 = G2 * W2^T
     // Proved from dL/d(A1)_k = sum_j G2_j * (W2)_kj
     //   G2   is (1 x C)
     //   W2^T is (C x H)
     //   Result is (1 x H) = shape of A1
-    Tensor *weights_output_transposed = tensor_transpose(arena, weights_output);
+    Tensor *weights_output_transposed = tensor_transpose(scratch_arena, net->weights_output);
     Tensor *grad_hidden_output =
-        tensor_matmul(arena, grad_output_logits, weights_output_transposed);
+        tensor_matmul(scratch_arena, grad_output_logits, weights_output_transposed);
 
     // STEP 5: G_Z1 = G_A1 ⊙ ReLU'(Z1)
     // A1 = ReLU(Z1), applied element wise
@@ -99,7 +116,7 @@ NetworkGradients network_backward(Arena *arena, Tensor *input, Tensor *weights_o
     //   if Z1 > 0 -> passes through
     //   if Z1 ≤ 0 -> gradient is killed
     Tensor *grad_hidden_logits =
-        tensor_relu_backward(arena, grad_hidden_output, forward_cache->hidden_logits);
+        tensor_relu_backward(scratch_arena, grad_hidden_output, forward_cache->hidden_logits);
 
     // Step 6: G_W1 = X^T * G_Z1
     // Same pattern as Step 2. Proof:
@@ -107,14 +124,15 @@ NetworkGradients network_backward(Arena *arena, Tensor *input, Tensor *weights_o
     //   X^T    is (D x 1)
     //   G_Z1   is (1 x H)
     //   Result is (D x H) = shape of W1
-    Tensor *input_transponsed = tensor_transpose(arena, input);
-    gradients.grad_weights_hidden = tensor_matmul(arena, input_transponsed, grad_hidden_logits);
+    Tensor *input_transponsed = tensor_transpose(scratch_arena, input);
+    gradients.grad_weights_hidden =
+        tensor_matmul(scratch_arena, input_transponsed, grad_hidden_logits);
 
     // Step 7: G_b1 = G_Z1
     // Same pattern as Step 3.
     // dZ1/db1 = 1, so:
     // dL/db1 = dL/dZ1
-    gradients.grad_bias_hidden = tensor_copy(arena, grad_hidden_logits);
+    gradients.grad_bias_hidden = tensor_copy(scratch_arena, grad_hidden_logits);
 
     return gradients;
 }

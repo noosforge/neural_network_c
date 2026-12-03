@@ -18,11 +18,10 @@ void tensor_sgd_update(Tensor *param, Tensor *grad, float learning_rate) {
     Bias output:     b2new = b2old - alpha * G_b2
 */
 
-void network_update(Tensor *weights_hidden, Tensor *bias_hidden, Tensor *weights_output,
-                    Tensor *bias_output, NetworkGradients *gradients, float learning_rate) {
+void network_update(Network *net, NetworkGradients *gradients, float learning_rate) {
 
-    tensor_sgd_update(weights_hidden, gradients->grad_weights_hidden, learning_rate);
-    tensor_sgd_update(bias_hidden, gradients->grad_bias_hidden, learning_rate);
-    tensor_sgd_update(weights_output, gradients->grad_weights_output, learning_rate);
-    tensor_sgd_update(bias_output, gradients->grad_bias_output, learning_rate);
+    tensor_sgd_update(net->weights_hidden, gradients->grad_weights_hidden, learning_rate);
+    tensor_sgd_update(net->bias_hidden, gradients->grad_bias_hidden, learning_rate);
+    tensor_sgd_update(net->weights_output, gradients->grad_weights_output, learning_rate);
+    tensor_sgd_update(net->bias_output, gradients->grad_bias_output, learning_rate);
 }
