@@ -12,7 +12,7 @@ typedef struct {
 
 Tensor *tensor_create(Arena *arena, int rows, int cols) {
     // allocate the tensor to the heap, it must outlive the function
-    Tensor *tensor = malloc(sizeof(Tensor));
+    Tensor *tensor = arena_malloc(arena, sizeof(Tensor));
 
     // from row/col -> size and ndim
     tensor->ndim = 2; // Matrix
