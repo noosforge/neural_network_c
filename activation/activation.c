@@ -6,7 +6,7 @@ Tensor *tensor_relu(Arena *arena, Tensor *input) {
     Tensor *output = tensor_create(arena, input->shape[0], input->shape[1]);
 
     for (int i = 0; i < input->size; i++) {
-        output->data[i] = (output->data[i] > 0) ? input->data[i] : 0.0f;
+        output->data[i] = (input->data[i] > 0) ? input->data[i] : 0.0f;
     }
     return output;
 }
