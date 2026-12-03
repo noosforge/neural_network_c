@@ -16,7 +16,7 @@
 */
 
 Network *network_create(Arena *param_arena, int D, int H, int C) {
-    Network *net = malloc(sizeof(Network));
+    Network *net = arena_malloc(param_arena, sizeof(Network));
     net->D = D;
     net->H = H;
     net->C = C;
