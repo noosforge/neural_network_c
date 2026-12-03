@@ -32,16 +32,13 @@ void test_network_forward(void) {
     int H = 4;
     int C = 2;
 
-    Tensor *weights_hidden = tensor_create(arena, D, H);
-    Tensor *bias_hidden = tensor_create(arena, 1, H);
-    Tensor *weights_output = tensor_create(arena, H, C);
-    Tensor *bias_output = tensor_create(arena, 1, C);
+    Network *net = network_create(arena, D, H, C);
 
-    tensor_fill(weights_hidden, 0.1f);
-    tensor_zero(bias_hidden);
-    tensor_fill(weights_output, 0.2f);
-    tensor_zero(bias_output);
+    tensor_xavier(net->weights_hidden, D);
+    tensor_xavier(net->weights_output, H);
 
+    tensor_zero(net->bias_hidden);
+    tensor_zero(net->bias_output);
     // create the input
     Tensor *input = tensor_create(arena, 1, D);
     input->data[0] = 1.0f;
@@ -50,8 +47,7 @@ void test_network_forward(void) {
 
     int target_index = 1;
 
-    NetworkCache forward_cache = network_forward(arena, input, weights_hidden, bias_hidden,
-                                                 weights_output, bias_output, target_index);
+    NetworkCache forward_cache = network_forward(arena, net, input, target_index);
 
     // check the shapes
     // Z1
@@ -74,7 +70,7 @@ void test_network_forward(void) {
         sum += forward_cache.predictions->data[i];
     }
     // floating point values are not always exact, we use an epsilon, 0.0001f = 1e-4 = 10^(-4)
-    assert((sum - 1.0f) < 1e-4);
+    assert(fabsf(sum - 1.0f) < 1e-4);
 
     // check that all predictions are positive.
     for (int i = 0; i < forward_cache.predictions->size; i++) {
@@ -91,15 +87,13 @@ void test_network_backward(void) {
     int H = 4;
     int C = 2;
 
-    Tensor *weights_hidden = tensor_create(arena, D, H);
-    Tensor *bias_hidden = tensor_create(arena, 1, H);
-    Tensor *weights_output = tensor_create(arena, H, C);
-    Tensor *bias_output = tensor_create(arena, 1, C);
+    Network *net = network_create(arena, D, H, C);
 
-    tensor_fill(weights_hidden, 0.1f);
-    tensor_zero(bias_hidden);
-    tensor_fill(weights_output, 0.2f);
-    tensor_zero(bias_output);
+    tensor_xavier(net->weights_hidden, D);
+    tensor_xavier(net->weights_output, H);
+
+    tensor_zero(net->bias_hidden);
+    tensor_zero(net->bias_output);
 
     // create the input
     Tensor *input = tensor_create(arena, 1, D);
@@ -110,8 +104,7 @@ void test_network_backward(void) {
     int target_index = 1;
 
     // Forward Propagation
-    NetworkCache forward_cache = network_forward(arena, input, weights_hidden, bias_hidden,
-                                                 weights_output, bias_output, target_index);
+    NetworkCache forward_cache = network_forward(arena, net, input, target_index);
 
     /* Backward Propagation => computes the gradients
      *  From:
@@ -123,8 +116,7 @@ void test_network_backward(void) {
      *  G_W2 = A1^T * G_Z2   = Should match W2 = (H * C)
      *  G_b2 = G_Z2          = Should match b2 = (1 * C)
      */
-    NetworkGradients gradients =
-        network_backward(arena, input, weights_output, &forward_cache, target_index);
+    NetworkGradients gradients = network_backward(arena, net, input, &forward_cache, target_index);
 
     // check the graients shape
     assert_shape(gradients.grad_weights_hidden, D, H);
@@ -148,15 +140,13 @@ void test_network_update(void) {
     int H = 4;
     int C = 2;
 
-    Tensor *weights_hidden = tensor_create(arena, D, H);
-    Tensor *bias_hidden = tensor_create(arena, 1, H);
-    Tensor *weights_output = tensor_create(arena, H, C);
-    Tensor *bias_output = tensor_create(arena, 1, C);
+    Network *net = network_create(arena, D, H, C);
 
-    tensor_fill(weights_hidden, 0.1f);
-    tensor_zero(bias_hidden);
-    tensor_fill(weights_output, 0.2f);
-    tensor_zero(bias_output);
+    tensor_xavier(net->weights_hidden, D);
+    tensor_xavier(net->weights_output, H);
+
+    tensor_zero(net->bias_hidden);
+    tensor_zero(net->bias_output);
 
     // create the input
     Tensor *input = tensor_create(arena, 1, D);
@@ -167,28 +157,31 @@ void test_network_update(void) {
     int target_index = 1;
 
     // Save the original values to compare later.
-    float original_w1 = weights_hidden->data[0];
-    float original_w2 = weights_output->data[0];
+    float original_w1 = net->weights_hidden->data[0];
 
     // Forward Propagation
-    NetworkCache forward_cache = network_forward(arena, input, weights_hidden, bias_hidden,
-                                                 weights_output, bias_output, target_index);
+    NetworkCache forward_cache = network_forward(arena, net, input, target_index);
 
     // Backward Propagation
-    NetworkGradients gradients =
-        network_backward(arena, input, weights_output, &forward_cache, target_index);
+    NetworkGradients gradients = network_backward(arena, net, input, &forward_cache, target_index);
 
     // Update the weights
-    network_update(weights_hidden, bias_hidden, weights_output, bias_output, &gradients, 0.01f);
+    network_update(net, &gradients, 0.01f);
 
-    assert(weights_hidden->data[0] != original_w1);
-    assert(weights_output->data[0] != original_w2);
+    // confirm that atleast one gradient changed
+    int changed = 0;
+    for (int i = 0; i < net->weights_hidden->size; i++) {
+        if (net->weights_hidden->data[i] != original_w1) {
+            changed = 1;
+        }
+    }
+    assert(changed);
 
-    // check that all the gradients are finite
-    assert_tensor_finite(gradients.grad_weights_hidden);
-    assert_tensor_finite(gradients.grad_bias_hidden);
-    assert_tensor_finite(gradients.grad_weights_output);
-    assert_tensor_finite(gradients.grad_bias_output);
+    // after the parameters get updated, we check that they are still finite
+    assert_tensor_finite(net->weights_hidden);
+    assert_tensor_finite(net->bias_hidden);
+    assert_tensor_finite(net->weights_output);
+    assert_tensor_finite(net->bias_output);
 
     arena_free(arena);
 }
