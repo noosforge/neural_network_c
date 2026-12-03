@@ -3,6 +3,8 @@
 #include "optimizer.h"
 #include "tensor.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
 int main(void) {
 
@@ -57,7 +59,13 @@ int main(void) {
      *
      */
 
-    Arena *arena = arena_init(1024 * 1024);
+    // for random weights generation
+    srand((unsigned int)time(NULL));
+
+    // Holds the weight and the biases. Never resets
+    Arena *param_arena = arena_init(1024 * 1024);
+    // Holds the cache and gradients, larger, often resets
+    Arena *scratch_arena = arena_init(1024 * 1024 * 10);
 
     // the network
     int D = 3;
@@ -66,12 +74,12 @@ int main(void) {
 
     // create the 4-network parameters
     // first layer
-    Tensor *weights_hidden = tensor_create(arena, D, H);
-    Tensor *bias_hidden = tensor_create(arena, 1, H);
+    Tensor *weights_hidden = tensor_create(param_arena, D, H);
+    Tensor *bias_hidden = tensor_create(param_arena, 1, H);
 
     // second layer
-    Tensor *weights_output = tensor_create(arena, H, C);
-    Tensor *bias_output = tensor_create(arena, 1, C);
+    Tensor *weights_output = tensor_create(param_arena, H, C);
+    Tensor *bias_output = tensor_create(param_arena, 1, C);
 
     // initialize the parameters
     // For now use small exmaple values: Later implement random initialization.
@@ -81,14 +89,21 @@ int main(void) {
     // for intialization to produce different values as the layers updates its
     // states. If all the vaues are the same, then every layer will produce the
     // same ouput, same gradient.
-    tensor_fill(weights_hidden, 0.1f);
-    tensor_zero(bias_hidden);
 
-    tensor_fill(weights_output, 0.2f);
+    // tensor_fill(weights_hidden, 0.1f);
+    // tensor_fill(weights_output, 0.2f);
+
+    // tensor_random(weights_hidden, -0.1f, 0.1f);
+    // tensor_random(weights_output, -0.1f, 0.1f);
+
+    tensor_xavier(weights_hidden, D);
+    tensor_xavier(weights_output, H);
+
+    tensor_zero(bias_hidden);
     tensor_zero(bias_output);
 
     // create the input, D = 3
-    Tensor *input = tensor_create(arena, 1, D);
+    Tensor *input = tensor_create(param_arena, 1, D);
     input->data[0] = 1.0f;
     input->data[1] = 2.0f;
     input->data[2] = 3.0f;
@@ -99,19 +114,33 @@ int main(void) {
     // truth
     int target_index = 1;
 
-    // Forward Propagation
-    NetworkCache forward_cache = network_forward(arena, input, weights_hidden, bias_hidden,
-                                                 weights_output, bias_output, target_index);
-    // BackPropagation
-    NetworkGradients gradients =
-        network_backward(arena, input, weights_output, &forward_cache, target_index);
+    // Training Loop
+    int epochs = 1000;
+    float learining_rate = 0.01f;
 
-    network_update(weights_hidden, bias_hidden, weights_output, bias_output, &gradients, 0.01f);
+    for (int epoch = 0; epoch < epochs; epoch++) {
+        // Forward Propagation
+        NetworkCache forward_cache =
+            network_forward(scratch_arena, input, weights_hidden, bias_hidden, weights_output,
+                            bias_output, target_index);
+        // BackPropagation
+        NetworkGradients gradients =
+            network_backward(scratch_arena, input, weights_output, &forward_cache, target_index);
 
-    printf("Loss: %f\n", forward_cache.loss);
-    tensor_print(forward_cache.predictions);
+        network_update(weights_hidden, bias_hidden, weights_output, bias_output, &gradients,
+                       learining_rate);
 
-    arena_free(arena);
+        // print Loss every 100 epoch
+        if (epoch % 100 == 0) {
+            printf("\nEpoch: %d, Loss: %f\n", epoch, forward_cache.loss);
+            tensor_print(forward_cache.predictions);
+        }
+
+        arena_reset(scratch_arena);
+    }
+
+    arena_free(scratch_arena);
+    arena_free(param_arena);
 
     return 0;
 }
