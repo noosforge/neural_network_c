@@ -1,4 +1,5 @@
 #include "arena.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -34,6 +35,23 @@ void tensor_fill(Tensor *tensor, float value) {
     for (int i = 0; i < tensor->size; i++) {
         tensor->data[i] = value;
     }
+}
+
+void tensor_random(Tensor *tensor, float min_val, float max_val) {
+    // rand returns a interger between 0 and RAND_MAX,
+    // RAND_MAX is a macro in stdlib = 32767
+    // r is evenly distributed between [0.0, 1.0]
+    // tensor_data[i] is evenly distributed between [-0.1, 0.1] = [min_val, max_val]
+
+    for (int i = 0; i < tensor->size; i++) {
+        float r = (float)rand() / (float)RAND_MAX;
+        tensor->data[i] = min_val + r * (max_val - min_val);
+    }
+}
+
+void tensor_xavier(Tensor *tensor, int n_in) {
+    float limit = 1.0f / sqrtf((float)n_in);
+    tensor_random(tensor, -limit, limit);
 }
 
 void tensor_zero(Tensor *tensor) {

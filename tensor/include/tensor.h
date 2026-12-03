@@ -14,6 +14,10 @@ Tensor *tensor_create(Arena *arena, int rows, int cols);
 
 void tensor_fill(Tensor *tensor, float value);
 
+void tensor_random(Tensor *tensor, float min_val, float max_val);
+
+void tensor_xavier(Tensor *tensor, int n_in);
+
 void tensor_zero(Tensor *tensor);
 
 void tensor_print(Tensor *tensor);
