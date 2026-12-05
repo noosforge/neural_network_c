@@ -6,6 +6,7 @@ run_tests
 
 # Ignore object files (compiled .c files)
 *.o
+*.a
 
 # Ignore OS generated files (like Mac's .DS_Store)
 .DS_Store
