@@ -211,13 +211,13 @@ rationale, including:
 
 ## What's Next
 
--   [ ] Complete and verify the two-layer network.
--   [ ] Implement and test the SGD optimizer.
--   [ ] Add batch training.
--   [ ] Generalize the network to support more layers.
--   [ ] Build a Pong neural network using imitation learning.
--   [ ] Explore additional optimizers, including Momentum and Adam.
--   [ ] Add saving and loading for model parameters.
+- [ ] Add batch training.
+- [ ] Generalize the network to support more layers.
+- [ ] Build a Pong neural network using imitation learning.
+- [ ] Build a Flappy Bird neural network using imitation learning.
+- [ ] Build a Snake neural network (imitation or reinforcement).
+- [ ] Explore additional optimizers, including Momentum and Adam.
+- [ ] Add saving and loading for model parameters.
 
 ## License
 
