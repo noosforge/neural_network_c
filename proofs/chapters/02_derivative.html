@@ -1,0 +1,34 @@
+<section id="derivative">
+  <span class="chapter-number">Chapter 02 — Understanding change</span>
+  <h2>Why do we need a derivative?</h2>
+  <p>
+    Imagine you are driving a car. Your speedometer does not show your average speed over the whole trip. It shows your
+    speed right now, at this exact instant. That is the derivative: the rate of change at a single point.
+  </p>
+  <p>
+    Mathematically, if we have a function \(f(x)\), we can measure the average rate of change between two points by
+    taking the difference in outputs and dividing by the difference in inputs. Let \(h\) be the distance between the
+    points.
+  </p>
+  <div class="equation">\[ \text{Average rate} = \frac{f(x+h)-f(x)}{h} \]</div>
+  <p>
+    But what if we want the rate at exactly one point? We let the gap \(h\) shrink to zero. We cannot just plug in zero,
+    because dividing by zero is undefined. Instead, we ask: what value does the ratio approach?
+  </p>
+  <div class="equation">\[ \boxed{ f'(x)= \lim_{h\to0} \frac{f(x+h)-f(x)}{h} } \]</div>
+  <p>Let's prove this on the simplest curve: \(f(x) = x^2\).</p>
+  <div class="equation">\[ f'(x)= \lim_{h\to0} \frac{(x+h)^2-x^2}{h} \]</div>
+  <p>Expand the square:</p>
+  <div class="equation">\[ (x+h)^2 = x^2 + 2xh + h^2 \]</div>
+  <p>Substitute and cancel the \(x^2\):</p>
+  <div class="equation">\[ f'(x)= \lim_{h\to0} \frac{x^2+2xh+h^2-x^2}{h} = \lim_{h\to0} \frac{2xh+h^2}{h} \]</div>
+  <p>Factor out \(h\) and cancel:</p>
+  <div class="equation">\[ = \lim_{h\to0}(2x+h) \]</div>
+  <p>Let \(h\) approach zero:</p>
+  <div class="equation">\[ \boxed{f'(x)=2x} \]</div>
+  <p>
+    We derived the derivative of \(x^2\) without memorizing a rule. The derivative tells us how sensitive the output is
+    to a tiny change in the input.
+  </p>
+</section>
+<hr />

@@ -1,0 +1,135 @@
+<section id="cross_entropy">
+  <span class="chapter-number">Chapter 13 — Cross-Entropy and the Softmax Gradient</span>
+  <h2>How do we measure error for classification?</h2>
+  <p>
+    In Chapter 3, we measured error for a continuous prediction with squared error. Classification is different: the
+    output is a probability distribution over classes, and the true answer is a single class. We need a loss that is
+    small when the correct class has high probability and large when it has low probability.
+  </p>
+  <p>For a one-hot target \(T\) (one entry is 1, the rest are 0), cross-entropy is:</p>
+  <div class="equation">\[ L = -\sum_i T_i \log(P_i) \]</div>
+  <p>Because \(T_i = 0\) for every wrong class, every term in the sum vanishes except the correct class:</p>
+  <div class="equation">\[ L = -\log(P_{\text{correct}}) \]</div>
+  <p>
+    If the correct class has high probability, \(-\log(P)\) is small. If it has low probability, \(-\log(P)\) is large.
+    This is exactly the behavior we want.
+  </p>
+
+  <h3>Deriving the derivative of \(\log(x)\) from the limit definition</h3>
+  <p>Before we can differentiate the loss, we need the derivative of \(\log(x)\). By definition:</p>
+  <div class="equation">\[ \frac{d}{dx}\log(x) = \lim_{h \to 0} \frac{\log(x+h) - \log(x)}{h} \]</div>
+  <p>Use the log rule \(\log(a) - \log(b) = \log(a/b)\):</p>
+  <div class="equation">
+    \[ = \lim_{h \to 0} \frac{\log\left(\frac{x+h}{x}\right)}{h} = \lim_{h \to 0} \frac{\log\left(1 +
+    \frac{h}{x}\right)}{h} \]
+  </div>
+  <p>Let \(n = x/h\). As \(h \to 0\), \(n \to \infty\). Also \(h = x/n\). Substitute:</p>
+  <div class="equation">
+    \[ = \lim_{n \to \infty} \frac{\log\left(1 + \frac{1}{n}\right)}{x/n} = \frac{1}{x} \lim_{n \to \infty} n
+    \log\left(1 + \frac{1}{n}\right) \]
+  </div>
+  <p>Use the log power rule \(n \log(A) = \log(A^n)\):</p>
+  <div class="equation">\[ = \frac{1}{x} \lim_{n \to \infty} \log\left( \left(1 + \frac{1}{n}\right)^n \right) \]</div>
+  <p>We proved in Chapter 10 that the inner limit is \(e\), and \(\log(e) = 1\). Therefore:</p>
+  <div class="equation">\[ \boxed{\frac{d}{dx}\log(x) = \frac{1}{x}} \]</div>
+
+  <h3>The derivative of the loss with respect to one probability</h3>
+  <p>The loss is:</p>
+  <div class="equation">\[ L = -\sum_j T_j \log(P_j) \]</div>
+  <p>
+    Take the derivative with respect to one specific \(P_i\). Every term in the sum is constant with respect to \(P_i\)
+    except the \(i\)-th term. So the sum collapses to:
+  </p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial P_i} = -T_i \cdot \frac{d}{dP_i}\log(P_i) = -\frac{T_i}{P_i} \]
+  </div>
+
+  <h3>Deriving the product rule from the limit definition</h3>
+  <p>We will need the product rule to differentiate the softmax function. Suppose \(h(x) = f(x) \cdot g(x)\). Then:</p>
+  <div class="equation">\[ h'(x) = \lim_{\Delta x \to 0} \frac{f(x+\Delta x)g(x+\Delta x) - f(x)g(x)}{\Delta x} \]</div>
+  <p>Add and subtract the cross term \(f(x+\Delta x)g(x)\) in the numerator:</p>
+  <div class="equation">
+    \[ = \lim_{\Delta x \to 0} \frac{f(x+\Delta x)g(x+\Delta x) - f(x+\Delta x)g(x) + f(x+\Delta x)g(x) -
+    f(x)g(x)}{\Delta x} \]
+  </div>
+  <p>Group the terms:</p>
+  <div class="equation">
+    \[ = \lim_{\Delta x \to 0} \left[ f(x+\Delta x) \cdot \frac{g(x+\Delta x) - g(x)}{\Delta x} + g(x) \cdot
+    \frac{f(x+\Delta x) - f(x)}{\Delta x} \right] \]
+  </div>
+  <p>
+    As \(\Delta x \to 0\), \(f(x+\Delta x) \to f(x)\), and the two difference quotients become \(g'(x)\) and \(f'(x)\).
+  </p>
+  <div class="equation">\[ \boxed{ (f g)'(x) = f(x)g'(x) + f'(x)g(x) } \]</div>
+
+  <h3>Deriving the quotient rule from the product rule</h3>
+  <p>We want the derivative of \(A/B\). Write it as \(A \cdot B^{-1}\). By the product rule:</p>
+  <div class="equation">\[ \left( A \cdot B^{-1} \right)' = A' \cdot B^{-1} + A \cdot (B^{-1})' \]</div>
+  <p>We need \((B^{-1})'\). First, differentiate \(1/B\) with respect to \(B\):</p>
+  <div class="equation">
+    \[ \frac{d}{dB}\left(\frac{1}{B}\right) = \lim_{h \to 0} \frac{\frac{1}{B+h} - \frac{1}{B}}{h} = \lim_{h \to 0}
+    \frac{\frac{B - (B+h)}{B(B+h)}}{h} = \lim_{h \to 0} \frac{-h}{h \cdot B(B+h)} \]
+  </div>
+  <p>Cancel \(h\):</p>
+  <div class="equation">\[ = \lim_{h \to 0} \frac{-1}{B(B+h)} = -\frac{1}{B^2} \]</div>
+  <p>Now apply the chain rule, since \(B\) is a function of the variable we differentiate with respect to:</p>
+  <div class="equation">\[ (B^{-1})' = -\frac{B'}{B^2} \]</div>
+  <p>Substitute back into the product rule:</p>
+  <div class="equation">\[ \left(\frac{A}{B}\right)' = \frac{A'}{B} - \frac{AB'}{B^2} = \frac{A'B - AB'}{B^2} \]</div>
+  <div class="equation">\[ \boxed{ \left(\frac{A}{B}\right)' = \frac{A'B - AB'}{B^2} } \]</div>
+
+  <h3>Applying the quotient rule to softmax</h3>
+  <p>Softmax is:</p>
+  <div class="equation">\[ P_i = \frac{e^{Z_i}}{S}, \quad S = \sum_j e^{Z_j} \]</div>
+  <p>Let \(A = e^{Z_i}\) and \(B = S\). We want the derivative of \(P_i\) with respect to a specific logit \(Z_k\).</p>
+  <p>First, the derivative of the numerator:</p>
+  <div class="equation">
+    \[ \frac{\partial A}{\partial Z_k} = \frac{\partial e^{Z_i}}{\partial Z_k} = \begin{cases} e^{Z_k} & \text{if } i =
+    k \\ 0 & \text{otherwise} \end{cases} \]
+  </div>
+  <p>Second, the derivative of the denominator. The sum \(S = \sum_j e^{Z_j}\) only has one term containing \(Z_k\):</p>
+  <div class="equation">\[ \frac{\partial S}{\partial Z_k} = e^{Z_k} \]</div>
+  <p>Now apply the quotient rule:</p>
+  <div class="equation">
+    \[ \frac{\partial P_i}{\partial Z_k} = \frac{ \left(\frac{\partial A}{\partial Z_k}\right) S - A \cdot e^{Z_k}
+    }{S^2} \]
+  </div>
+  <p>Split into two cases. First, when \(i = k\):</p>
+  <div class="equation">
+    \[ \frac{\partial P_i}{\partial Z_i} = \frac{e^{Z_i} S - e^{Z_i} e^{Z_i}}{S^2} = \frac{e^{Z_i}}{S} -
+    \left(\frac{e^{Z_i}}{S}\right)^2 = P_i - P_i^2 = P_i(1 - P_i) \]
+  </div>
+  <p>Second, when \(i \neq k\):</p>
+  <div class="equation">
+    \[ \frac{\partial P_i}{\partial Z_k} = \frac{0 \cdot S - e^{Z_i} e^{Z_k}}{S^2} = -\frac{e^{Z_i}}{S} \cdot
+    \frac{e^{Z_k}}{S} = -P_i P_k \]
+  </div>
+  <p>
+    Both cases can be written using the Kronecker delta \(\delta_{ik}\) (which is 1 when \(i = k\) and 0 otherwise):
+  </p>
+  <div class="equation">\[ \boxed{ \frac{\partial P_i}{\partial Z_k} = P_i (\delta_{ik} - P_k) } \]</div>
+
+  <h3>The combined softmax + cross-entropy gradient</h3>
+  <p>Now apply the chain rule to the loss:</p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial Z_k} = \sum_i \frac{\partial L}{\partial P_i} \cdot \frac{\partial P_i}{\partial Z_k}
+    \]
+  </div>
+  <p>Substitute both derivatives:</p>
+  <div class="equation">\[ = \sum_i \left(-\frac{T_i}{P_i}\right) \cdot P_i (\delta_{ik} - P_k) \]</div>
+  <p>The \(P_i\) cancels:</p>
+  <div class="equation">\[ = \sum_i -T_i (\delta_{ik} - P_k) \]</div>
+  <p>Distribute the sum:</p>
+  <div class="equation">\[ = -\sum_i T_i \delta_{ik} + \sum_i T_i P_k \]</div>
+  <p>
+    The first term is \(T_k\), because the Kronecker delta picks out the term where \(i = k\). The second term is \(P_k
+    \sum_i T_i\), and the targets sum to 1, so it is just \(P_k\).
+  </p>
+  <div class="equation">\[ \boxed{ \frac{\partial L}{\partial Z_k} = P_k - T_k } \]</div>
+  <p>
+    The gradient of the loss with respect to each logit is simply the predicted probability minus the target. This is
+    why softmax + cross-entropy is the standard output layer for classification: the messy chain of products and
+    quotients collapses into a single subtraction.
+  </p>
+</section>
+<hr />

@@ -1,0 +1,46 @@
+<section id="exponential">
+  <span class="chapter-number">Chapter 10 — The exponential function</span>
+  <h2>From repeated growth to the number e</h2>
+  <p>
+    Imagine a magical bank account that pays 100% interest per year. If it pays once at the end of the year, you double
+    your money: \((1+1)^1 = 2\). If it pays 50% twice a year, you get \((1+0.5)^2 = 2.25\). If it pays \(1/n\) interest
+    \(n\) times a year, you get \((1+1/n)^n\).
+  </p>
+  <p>
+    If the bank pays you interest every single instant (infinitely many times), you reach the number \(e \approx
+    2.718\). This is the definition of \(e\):
+  </p>
+  <div class="equation">\[ e = \lim_{n\to\infty} \left(1+\frac{1}{n}\right)^n \]</div>
+  <p>We can expand this using the binomial theorem. As \(n\) goes to infinity, the binomial coefficients simplify:</p>
+  <div class="equation">\[ \left(1+\frac1n\right)^n = \sum_{k=0}^{n} \binom nk\frac1{n^k} \]</div>
+  <p>For a fixed \(k\), we can rewrite the term as:</p>
+  <div class="equation">
+    \[ \frac1{k!} \left(1\right) \left(1-\frac1n\right) \left(1-\frac2n\right) \cdots \left(1-\frac{k-1}{n}\right) \]
+  </div>
+  <p>
+    As \(n\) becomes very large, each fraction \(1/n,2/n,\ldots\) approaches zero. Therefore, the product approaches 1:
+  </p>
+  <div class="equation">\[ \lim_{n\to\infty} \frac1{k!} \prod_{r=0}^{k-1}\left(1-\frac rn\right) = \frac1{k!} \]</div>
+  <p>This tells us what each fixed term approaches. The limiting series is:</p>
+  <div class="equation">\[ \boxed{ e = 1+\frac1{1!}+\frac1{2!}+\frac1{3!} +\frac1{4!}+\cdots } \]</div>
+  <h3>Why is the derivative of \(e^x\) equal to itself?</h3>
+  <p>
+    For any real \(x\), define the exponential function by \(e^x\). Using the exponential law \(e^{x+h} = e^x e^h\):
+  </p>
+  <div class="equation">
+    \[ \frac{d}{dx}e^x = \lim_{h\to0} \frac{e^{x+h}-e^x}{h} = \lim_{h\to0} \frac{e^x(e^h-1)}{h} = e^x \lim_{h\to0}
+    \frac{e^h-1}{h} \]
+  </div>
+  <p>Now expand \(e^h\) using its infinite series: \(1 + h + h^2/2! + \dots\)</p>
+  <div class="equation">
+    \[ \frac{e^h-1}{h} = \frac{(1 + h + h^2/2! + \dots) - 1}{h} = \frac{h + h^2/2! + \dots}{h} = 1 + \frac{h}{2!} +
+    \dots \]
+  </div>
+  <p>As \(h\) approaches 0, all terms after the 1 disappear. The limit is 1.</p>
+  <div class="equation">\[ \boxed{\frac{d}{dx}e^x = e^x(1) = e^x} \]</div>
+  <p>
+    This is the special property of the natural exponential function: its instantaneous rate of change is equal to its
+    current value.
+  </p>
+</section>
+<hr />

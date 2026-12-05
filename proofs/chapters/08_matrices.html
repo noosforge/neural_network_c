@@ -1,0 +1,56 @@
+<section id="matrices">
+  <span class="chapter-number">Chapter 08 — Matrix multiplication and backpropagation</span>
+  <h2>Why do transposes appear in backpropagation?</h2>
+  <p>
+    Imagine you own a bakery. You make Cookies and Cakes, and you need Flour and Sugar. Each Cookie needs 1 unit of
+    Flour and 2 of Sugar. Each Cake needs 3 of Flour and 1 of Sugar. Here are the weights \(W\):
+  </p>
+  <div class="equation">\[ W = \begin{bmatrix} 1 & 3 \\ 2 & 1 \end{bmatrix} \]</div>
+  <p>Today you want to make 2 Cookies and 1 Cake. That is the input \(X\):</p>
+  <div class="equation">\[ X^T = \begin{bmatrix} 2 & 1 \end{bmatrix} \]</div>
+  <p>We must transpose \(X\) so that the input is a row vector and the multiplication is defined. Now:</p>
+  <div class="equation">
+    \[ X^T W = \begin{bmatrix} 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 2 & 1 \end{bmatrix} = \begin{bmatrix} 4 & 7
+    \end{bmatrix} \]
+  </div>
+  <p>So you need 4 units of Flour and 7 of Sugar.</p>
+  <p>
+    Now someone complains that the Sugar was too high. Suppose the error is \(G = [0, 10]\): no error on Flour, 10 on
+    Sugar. We want the gradient of the loss with respect to the weights.
+  </p>
+  <h3>The proof for \(\frac{\partial L}{\partial W}\)</h3>
+  <p>By the chain rule, for one weight entry \(W_{ab}\):</p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial W_{ab}} = \sum_{n=1}^{N} \frac{\partial L}{\partial Y_{nb}} \frac{\partial
+    Y_{nb}}{\partial W_{ab}} \]
+  </div>
+  <p>Define \(G_{nb} = \frac{\partial L}{\partial Y_{nb}}\). From \(Y = XW\) we have:</p>
+  <div class="equation">\[ \frac{\partial Y_{nb}}{\partial W_{ab}} = X_{na} \]</div>
+  <p>So:</p>
+  <div class="equation">\[ \frac{\partial L}{\partial W_{ab}} = \sum_{n=1}^{N} G_{nb} X_{na} \]</div>
+  <p>Now compute the \((a,b)\) entry of \(X^T G\):</p>
+  <div class="equation">\[ (X^T G)_{ab} = \sum_{n=1}^{N} (X^T)_{an} G_{nb} = \sum_{n=1}^{N} X_{na} G_{nb} \]</div>
+  <p>These match for every \((a,b)\), so:</p>
+  <div class="equation">\[ \boxed{\frac{\partial L}{\partial W} = X^T G} \]</div>
+  <h3>The proof for \(\frac{\partial L}{\partial X}\)</h3>
+  <p>By the chain rule, for one input entry \(X_{ab}\):</p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial X_{ab}} = \sum_{n=1}^{N} \sum_{j=1}^{H} \frac{\partial L}{\partial Y_{nj}}
+    \frac{\partial Y_{nj}}{\partial X_{ab}} \]
+  </div>
+  <p>
+    The input \(X_{ab}\) only affects example \(a\), so the sum over \(n\) collapses to \(n=a\). And from \(Y = XW\):
+  </p>
+  <div class="equation">\[ \frac{\partial Y_{nj}}{\partial X_{ab}} = W_{bj} \]</div>
+  <p>So:</p>
+  <div class="equation">\[ \frac{\partial L}{\partial X_{ab}} = \sum_{j=1}^{H} G_{aj} W_{bj} \]</div>
+  <p>Now compute the \((a,b)\) entry of \(G W^T\):</p>
+  <div class="equation">\[ (G W^T)_{ab} = \sum_{j=1}^{H} G_{aj} (W^T)_{jb} = \sum_{j=1}^{H} G_{aj} W_{bj} \]</div>
+  <p>These match for every \((a,b)\), so:</p>
+  <div class="equation">\[ \boxed{\frac{\partial L}{\partial X} = G W^T} \]</div>
+  <p>
+    The transpose is not a trick. It lines up the rows and columns so the dot products sum across the correct
+    dimensions.
+  </p>
+</section>
+<hr />

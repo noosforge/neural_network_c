@@ -1,0 +1,151 @@
+<section id="backprop">
+  <span class="chapter-number">Chapter 14 — Backpropagation: The Full Chain</span>
+  <h2>How does the error flow backwards through the network?</h2>
+  <p>
+    We have the forward pass. We have the gradients for softmax and cross-entropy. Now we need to connect them. The goal
+    is to compute four gradients:
+  </p>
+  <div class="equation">
+    \[ G_{W1} = \frac{\partial L}{\partial W_1}, \quad G_{b1} = \frac{\partial L}{\partial b_1}, \quad G_{W2} =
+    \frac{\partial L}{\partial W_2}, \quad G_{b2} = \frac{\partial L}{\partial b_2} \]
+  </div>
+  <p>We already proved that the gradient of the loss with respect to the output logits \(Z_2\) is:</p>
+  <div class="equation">\[ G_2 = P - T \]</div>
+  <p>Now we walk backwards through the network, one layer at a time.</p>
+
+  <h3>The map of the backward pass</h3>
+  <p>The dependency chain is:</p>
+  <div class="equation">
+    \[ L \longrightarrow Z_2 \longrightarrow \{W_2, b_2, A_1\} \longrightarrow Z_1 \longrightarrow \{W_1, b_1\} \]
+  </div>
+  <p>In order, the steps are:</p>
+  <ol>
+    <li>\(G_2 = P - T\)</li>
+    <li>\(G_{W2} = A_1^T G_2\)</li>
+    <li>\(G_{b2} = G_2\)</li>
+    <li>\(G_{A1} = G_2 W_2^T\)</li>
+    <li>\(G_{Z1} = G_{A1} \odot \text{ReLU}'(Z_1)\)</li>
+    <li>\(G_{W1} = X^T G_{Z1}\)</li>
+    <li>\(G_{b1} = G_{Z1}\)</li>
+  </ol>
+
+  <h3>Step 1: The gradient of the output logits</h3>
+  <p>This was proved in Chapter 13. For a one-hot target \(T\):</p>
+  <div class="equation">\[ \boxed{ G_2 = P - T } \]</div>
+
+  <h3>Step 2: The gradient of the second weights</h3>
+  <p>From the forward pass:</p>
+  <div class="equation">\[ Z_2 = A_1 W_2 + b_2 \]</div>
+  <p>By the chain rule, for one weight entry \(W_{2,ab}\):</p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial W_{2,ab}} = \sum_{n=1}^{N} \frac{\partial L}{\partial Z_{2,nb}} \frac{\partial
+    Z_{2,nb}}{\partial W_{2,ab}} \]
+  </div>
+  <p>
+    From the definition of matrix multiplication, \((Z_2)_{nb} = \sum_h (A_1)_{nh} W_{2,hb}\). So the derivative with
+    respect to \(W_{2,ab}\) is \((A_1)_{na}\). The sum over \(n\) remains because \(A_1\) has \(N\) rows:
+  </p>
+  <div class="equation">\[ \frac{\partial L}{\partial W_{2,ab}} = \sum_{n=1}^{N} (A_1)_{na} G_{2,nb} \]</div>
+  <p>Compare this to the \((a,b)\) entry of \(A_1^T G_2\):</p>
+  <div class="equation">
+    \[ (A_1^T G_2)_{ab} = \sum_{n=1}^{N} (A_1^T)_{an} G_{2,nb} = \sum_{n=1}^{N} (A_1)_{na} G_{2,nb} \]
+  </div>
+  <p>These match for every \((a,b)\), so:</p>
+  <div class="equation">\[ \boxed{ G_{W2} = A_1^T G_2 } \]</div>
+  <p>
+    The transpose is necessary for the dimensions to match: \(A_1^T\) is \((H \times N)\), \(G_2\) is \((N \times C)\),
+    and the product is \((H \times C)\), which is the shape of \(W_2\).
+  </p>
+
+  <h3>Step 3: The gradient of the second bias</h3>
+  <p>
+    From \(Z_2 = A_1 W_2 + b_2\), the derivative with respect to \(b_2\) is the identity: changing one entry of \(b_2\)
+    changes the corresponding entry of \(Z_2\) by 1. Therefore:
+  </p>
+  <div class="equation">\[ \boxed{ G_{b2} = G_2 } \]</div>
+
+  <h3>Step 4: The gradient flowing into the hidden layer</h3>
+  <p>Now we need the gradient of the loss with respect to \(A_1\). By the chain rule, for one entry \(A_{1,ab}\):</p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial A_{1,ab}} = \sum_{j=1}^{C} \frac{\partial L}{\partial Z_{2,aj}} \frac{\partial
+    Z_{2,aj}}{\partial A_{1,ab}} \]
+  </div>
+  <p>
+    From \((Z_2)_{aj} = \sum_h (A_1)_{ah} W_{2,hj}\), the derivative with respect to \(A_{1,ab}\) is \(W_{2,bj}\). So:
+  </p>
+  <div class="equation">\[ \frac{\partial L}{\partial A_{1,ab}} = \sum_{j=1}^{C} G_{2,aj} W_{2,bj} \]</div>
+  <p>Compare this to the \((a,b)\) entry of \(G_2 W_2^T\):</p>
+  <div class="equation">
+    \[ (G_2 W_2^T)_{ab} = \sum_{j=1}^{C} G_{2,aj} (W_2^T)_{jb} = \sum_{j=1}^{C} G_{2,aj} W_{2,bj} \]
+  </div>
+  <p>These match, so:</p>
+  <div class="equation">\[ \boxed{ G_{A1} = G_2 W_2^T } \]</div>
+  <p>
+    The transpose is necessary here too: \(G_2\) is \((N \times C)\), \(W_2^T\) is \((C \times H)\), and the product is
+    \((N \times H)\), which is the shape of \(A_1\).
+  </p>
+
+  <h3>Step 5: Backpropagation through ReLU</h3>
+  <p>From \(A_1 = \text{ReLU}(Z_1)\), applied element-wise:</p>
+  <div class="equation">
+    \[ \frac{\partial A_{1,ij}}{\partial Z_{1,kl}} = \begin{cases} \text{ReLU}'(Z_{1,ij}) & \text{if } (i,j) = (k,l) \\
+    0 & \text{otherwise} \end{cases} \]
+  </div>
+  <p>
+    Because ReLU is applied to each entry independently, the derivative of \(A_1\) with respect to \(Z_1\) is diagonal
+    in the entry sense. So the chain rule sum collapses to one term:
+  </p>
+  <div class="equation">
+    \[ \frac{\partial L}{\partial Z_{1,ij}} = \frac{\partial L}{\partial A_{1,ij}} \cdot \text{ReLU}'(Z_{1,ij}) \]
+  </div>
+  <p>That is element-wise multiplication:</p>
+  <div class="equation">\[ \boxed{ G_{Z1} = G_{A1} \odot \text{ReLU}'(Z_1) } \]</div>
+  <p>
+    If \(Z_1 > 0\), the gradient passes through unchanged. If \(Z_1 \le 0\), the gradient is zero. This is where the
+    "dead ReLU" behavior originates: neurons with negative inputs receive no gradient.
+  </p>
+
+  <h3>Step 6: The gradient of the first weights</h3>
+  <p>From the first layer:</p>
+  <div class="equation">\[ Z_1 = X W_1 + b_1 \]</div>
+  <p>By the same argument as Step 2, replacing \(A_1 \to X\) and \(W_2 \to W_1\):</p>
+  <div class="equation">\[ \boxed{ G_{W1} = X^T G_{Z1} } \]</div>
+  <p>
+    Dimensions: \(X^T\) is \((D \times N)\), \(G_{Z1}\) is \((N \times H)\), and the result is \((D \times H)\), which
+    is the shape of \(W_1\).
+  </p>
+
+  <h3>Step 7: The gradient of the first bias</h3>
+  <p>By the same argument as Step 3:</p>
+  <div class="equation">\[ \boxed{ G_{b1} = G_{Z1} } \]</div>
+
+  <h3>The full chain in one equation</h3>
+  <p>Substituting each step into the previous one, the gradient of the loss with respect to \(W_1\) is:</p>
+  <div class="equation">
+    \[ \boxed{ G_{W1} = X^T \left( \left( (P - T) W_2^T \right) \odot \text{ReLU}'(Z_1) \right) } \]
+  </div>
+  <p>And the other three gradients are:</p>
+  <div class="equation">\[ G_{W2} = A_1^T (P - T) \]</div>
+  <div class="equation">\[ G_{b1} = \left( (P - T) W_2^T \right) \odot \text{ReLU}'(Z_1) \]</div>
+  <div class="equation">\[ G_{b2} = P - T \]</div>
+  <p>
+    Every transpose in this chapter appears for one reason: the shapes must match. The element-wise multiplication
+    appears because ReLU is applied entry by entry. No step is magic; each follows from the chain rule applied to the
+    individual entries.
+  </p>
+
+  <h3>What the optimizer does with these gradients</h3>
+  <p>
+    Once the gradients are computed, the optimizer updates each parameter by taking a small step in the opposite
+    direction:
+  </p>
+  <div class="equation">\[ W_1 \leftarrow W_1 - \alpha G_{W1} \]</div>
+  <div class="equation">\[ b_1 \leftarrow b_1 - \alpha G_{b1} \]</div>
+  <div class="equation">\[ W_2 \leftarrow W_2 - \alpha G_{W2} \]</div>
+  <div class="equation">\[ b_2 \leftarrow b_2 - \alpha G_{b2} \]</div>
+  <p>
+    where \(\alpha\) is the learning rate. This is stochastic gradient descent. Over many iterations, the parameters
+    move in the direction that decreases the loss.
+  </p>
+</section>
+<hr />

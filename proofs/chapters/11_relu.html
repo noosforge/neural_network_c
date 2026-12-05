@@ -1,0 +1,24 @@
+<section id="relu">
+  <span class="chapter-number">Chapter 11 — Introducing nonlinearity</span>
+  <h2>Why does a neural network need ReLU?</h2>
+  <p>
+    Imagine building a tower of straight lines. No matter how many straight lines you stack, the result is still a
+    straight line. If a neural network only multiplies by weights (linear operations), it cannot learn a curve, a
+    circle, or a face. We need to introduce a kink.
+  </p>
+  <p>
+    The simplest kink is the Rectified Linear Unit (ReLU): if the input is negative, output zero; if it is positive,
+    leave it alone.
+  </p>
+  <div class="equation">\[ ReLU(x) = \max(0, x) \]</div>
+  <h3>Deriving the derivative</h3>
+  <p>
+    For positive \(x\), ReLU is \(y=x\), so the slope is 1. For negative \(x\), ReLU is flat at zero, so the slope is 0.
+  </p>
+  <p>
+    At exactly zero, the left slope is 0 and the right slope is 1. Because they do not match, the derivative is
+    technically undefined at zero. In practice, implementations choose a convention, typically 0:
+  </p>
+  <div class="equation">\[ ReLU'(x) = \begin{cases} 0 & \text{if } x < 0 \\ 1 & \text{if } x > 0 \end{cases} \]</div>
+</section>
+<hr />

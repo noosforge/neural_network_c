@@ -1,0 +1,33 @@
+<section id="loss">
+  <span class="chapter-number">Chapter 03 — Measuring mistakes</span>
+  <h2>A prediction needs a measure of error.</h2>
+  <p>
+    Return to the house price. You predicted \(210\), but the truth was \(250\). You need a way to score how wrong you
+    were. This is called the loss.
+  </p>
+  <p>
+    If we used \((y-t)\), a guess of \(260\) (error \(+10\)) and a guess of \(240\) (error \(-10\)) would average to
+    zero, and the machine would think it was perfect. To avoid that, we square the error so every mistake is positive
+    and larger mistakes are punished more heavily.
+  </p>
+  <div class="equation">\[ L(y) = (y-t)^2 \]</div>
+  <p>
+    Now we need to know how the loss changes when we change the prediction \(y\). We find the derivative using limits:
+  </p>
+  <div class="equation">\[ \frac{dL}{dy} = \lim_{h\to0} \frac{(y+h-t)^2-(y-t)^2}{h} \]</div>
+  <p>Expand the square:</p>
+  <div class="equation">\[ (y+h-t)^2 = (y-t)^2 + 2h(y-t) + h^2 \]</div>
+  <p>Substitute and cancel:</p>
+  <div class="equation">\[ = \lim_{h\to0} \frac{2h(y-t)+h^2}{h} = \lim_{h\to0}\left(2(y-t)+h\right) \]</div>
+  <p>Let \(h\) go to zero:</p>
+  <div class="equation">\[ \boxed{\frac{dL}{dy}=2(y-t)} \]</div>
+  <p>
+    If the prediction is above the target, the derivative is positive: we should decrease the prediction. If it is below
+    the target, the derivative is negative: we should increase it.
+  </p>
+  <div class="note">
+    If we defined the loss as \(L(y)=\frac12(y-t)^2\), the derivative would be \(y-t\). The factor \(\frac12\) is often
+    used to cancel the 2 introduced by squaring.
+  </div>
+</section>
+<hr />

@@ -1,0 +1,36 @@
+<section id="momentum">
+  <span class="chapter-number">Chapter 06 — Remembering previous steps</span>
+  <h2>Why introduce momentum?</h2>
+  <p>
+    Imagine descending a long valley. Ordinary gradient descent only considers the current gradient. If the valley is
+    narrow and winding, the gradient points left, then right, then left, and the machine zig-zags endlessly.
+  </p>
+  <p>
+    Momentum solves this by remembering previous steps. We introduce a velocity-like quantity \(v_t\) that accumulates
+    information from previous gradients:
+  </p>
+  <div class="equation">\[ \boxed{ v_t = \beta v_{t-1} - \alpha \nabla L } \]</div>
+  <div class="equation">\[ \boxed{ \theta_t = \theta_{t-1} + v_t } \]</div>
+  <p>
+    Here \(\theta\) is the parameter, \(\nabla L\) is the current gradient, \(\alpha\) is the learning rate, and
+    \(\beta\) controls how much of the previous velocity is retained.
+  </p>
+  <p>Expand the recurrence to see the accumulation:</p>
+  <div class="equation">
+    \[ v_t = \beta(\beta v_{t-2} - \alpha g_{t-1}) - \alpha g_t = \beta^2 v_{t-2} - \alpha\beta g_{t-1} - \alpha g_t \]
+  </div>
+  <p>Continuing the expansion:</p>
+  <div class="equation">
+    \[ v_t = \beta^t v_0 - \alpha \left( g_t + \beta g_{t-1} + \beta^2 g_{t-2} + \cdots \right) \]
+  </div>
+  <p>
+    Recent gradients receive more weight than older ones, but older gradients still contribute. If gradients point in
+    the same direction, their contributions reinforce each other. If they alternate, some contributions cancel,
+    smoothing the path.
+  </p>
+  <div class="note">
+    Momentum does not guarantee that oscillations disappear. Its behavior depends on the loss surface, the learning
+    rate, and the momentum coefficient.
+  </div>
+</section>
+<hr />

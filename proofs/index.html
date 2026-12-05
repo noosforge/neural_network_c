@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Mathematics Behind Neural Networks</title>
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"]],
+          displayMath: [["\\[", "\\]"]],
+          packages: { "[+]": ["ams", "mathtools"] },
+        },
+        options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] },
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="eyebrow">A mathematical journey</div>
+      <h1>The Mathematics Behind Neural Networks</h1>
+      <p>
+        From the simplest prediction to backpropagation, from the binomial theorem to the exponential function, and
+        eventually to softmax. Every idea will be built from the one before it.
+      </p>
+    </header>
+
+    <div class="layout">
+      <nav>
+        <div class="nav-heading">The journey</div>
+        <a href="#beginning">1. The question</a>
+        <a href="#derivative">2. The derivative</a>
+        <a href="#loss">3. Measuring error</a>
+        <a href="#chain">4. The chain rule</a>
+        <a href="#descent">5. Learning</a>
+        <a href="#momentum">6. Momentum</a>
+        <a href="#vectors">7. Many inputs</a>
+        <a href="#matrices">8. Matrix backprop</a>
+        <a href="#binomial">9. Combinations</a>
+        <a href="#exponential">10. The number e</a>
+        <a href="#relu">11. ReLU</a>
+        <a href="#softmax">12. Softmax</a>
+        <a href="#cross_entropy">13. Cross Entropy</a>
+        <a href="#roadmap">15. Beyond this</a>
+      </nav>
+
+      <main id="content-container">
+        <!-- The chapters will be loaded here by JavaScript -->
+        <p>Loading chapters...</p>
+      </main>
+    </div>
+
+    <footer>Built from first principles · One idea leading to the next</footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

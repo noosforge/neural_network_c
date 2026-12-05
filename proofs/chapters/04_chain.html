@@ -1,0 +1,28 @@
+<section id="chain">
+  <span class="chapter-number">Chapter 04 — Connecting the changes</span>
+  <h2>How does changing a weight change the loss?</h2>
+  <p>
+    Think of a row of dominoes. You push the first one (\(w\)), which knocks over the second (\(y\)), which knocks over
+    the third (\(L\)). You want to know the total effect on the last domino.
+  </p>
+  <p>We have two pieces of information:</p>
+  <ul>
+    <li>How the prediction changes with the weight: \(\frac{dy}{dw} = x\)</li>
+    <li>How the loss changes with the prediction: \(\frac{dL}{dy} = 2(y-t)\)</li>
+  </ul>
+  <p>To find how the loss changes with the weight, start with the exact definition of the derivative:</p>
+  <div class="equation">\[ \frac{dL}{dw} = \lim_{\Delta w \to 0} \frac{\Delta L}{\Delta w} \]</div>
+  <p>
+    Multiply the ratio by \(1\) in the form of \(\frac{\Delta y}{\Delta y}\). This is valid as long as \(\Delta y \neq
+    0\), which holds for sufficiently small nonzero \(\Delta w\):
+  </p>
+  <div class="equation">
+    \[ \frac{\Delta L}{\Delta w} = \frac{\Delta L}{\Delta y} \cdot \frac{\Delta y}{\Delta w} \]
+  </div>
+  <p>Take the limit as \(\Delta w \to 0\), which also forces \(\Delta y \to 0\):</p>
+  <div class="equation">\[ \boxed{ \frac{dL}{dw} = \frac{dL}{dy} \cdot \frac{dy}{dw} } \]</div>
+  <p>This is the chain rule. Substitute the two pieces:</p>
+  <div class="equation">\[ \boxed{ \frac{dL}{dw} = 2(y-t)x } \]</div>
+  <p>We now have the exact formula for the gradient of the loss with respect to the weight.</p>
+</section>
+<hr />

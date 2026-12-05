@@ -1,0 +1,41 @@
+<section id="descent">
+  <span class="chapter-number">Chapter 05 — Learning from the gradient</span>
+  <h2>Why do we subtract the gradient?</h2>
+  <p>
+    Imagine you are standing on a foggy mountain and want to reach the bottom of the valley. You cannot see the bottom,
+    but you can feel the slope under your feet. If the ground slopes up to your right, you step left. If it slopes up in
+    front of you, you step back. This is gradient descent.
+  </p>
+  <p>
+    The derivative \(\frac{dL}{dw}\) tells you the slope. If it is positive, increasing \(w\) increases the loss, so you
+    should decrease \(w\). If it is negative, you should increase \(w\).
+  </p>
+  <p>
+    We take a small step in the opposite direction of the slope. The size of the step is controlled by a number called
+    the learning rate, \(\alpha\).
+  </p>
+  <div class="equation">\[ \Delta w = -\alpha \frac{dL}{dw} \]</div>
+  <p>The new weight is:</p>
+  <div class="equation">\[ \boxed{ w_{\text{new}} = w_{\text{old}} - \alpha \frac{dL}{dw} } \]</div>
+  <p>Plugging in the chain rule result gives the full update rule:</p>
+  <div class="equation">\[ w_{\text{new}} = w_{\text{old}} - \alpha \cdot 2(y-t)x \]</div>
+  <p>
+    That is the entire learning process for a single neuron: make a guess, measure the error, find the slope, take a
+    tiny step downhill.
+  </p>
+  <h3>Why does this move downhill?</h3>
+  <p>Substitute the chosen change into the first-order change in loss:</p>
+  <div class="equation">
+    \[ \Delta L \approx \frac{dL}{dw} \left(-\alpha\frac{dL}{dw}\right) = -\alpha\left(\frac{dL}{dw}\right)^2 \]
+  </div>
+  <p>
+    Since \(\alpha\) is positive and a square is non-negative, this quantity is non-positive. When the derivative is
+    nonzero, the loss locally decreases. We subtract the gradient because that is the direction that locally decreases
+    the loss.
+  </p>
+  <div class="note">
+    This is a local argument. A learning rate that is too large can overshoot, and the loss is not guaranteed to
+    decrease after every finite update.
+  </div>
+</section>
+<hr />

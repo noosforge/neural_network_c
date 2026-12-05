@@ -1,0 +1,40 @@
+<section id="binomial">
+  <span class="chapter-number">Chapter 09 — The mathematics of repeated multiplication</span>
+  <h2>How does the binomial theorem lead us toward e?</h2>
+  <p>
+    Consider \((1+x)^n\). We could multiply the brackets one at a time, but a more useful question is where the
+    coefficients come from:
+  </p>
+  <div class="equation">\[ (1+x)^2=1+2x+x^2 \]</div>
+  <div class="equation">\[ (1+x)^3=1+3x+3x^2+x^3 \]</div>
+  <div class="equation">\[ (1+x)^4=1+4x+6x^2+4x^3+x^4 \]</div>
+  <p>
+    The coefficients \(1,4,6,4,1\) count how many ways we can pick the \(x\) term from the brackets. To get \(x^2\) in
+    \((1+x)^4\), we must choose exactly two of the four brackets to contribute \(x\). There are six ways to do that, so
+    the coefficient is six.
+  </p>
+  <p>
+    In general, the coefficient of \(x^k\) is the number of ways to choose \(k\) brackets out of \(n\). That is the
+    combination \(\binom{n}{k}\).
+  </p>
+  <h3>Deriving the combination formula</h3>
+  <p>
+    Count ordered selections first. For the first slot there are \(n\) choices, then \(n-1\), and so on, until \(n-k+1\)
+    choices remain for the last slot:
+  </p>
+  <div class="equation">\[ P(n,k) = n(n-1)(n-2)\cdots(n-k+1) \]</div>
+  <p>Written with factorials:</p>
+  <div class="equation">\[ P(n,k) = \frac{n!}{(n-k)!} \]</div>
+  <p>
+    But order does not matter. The same group of \(k\) objects has been counted \(k!\) times, once for each way to
+    permute it. Divide by \(k!\):
+  </p>
+  <div class="equation">\[ \boxed{ \binom{n}{k} = \frac{n!}{k!(n-k)!} } \]</div>
+  <p>The full expansion is:</p>
+  <div class="equation">\[ \boxed{ (1+x)^n = \sum_{k=0}^{n}\binom{n}{k}x^k } \]</div>
+  <p>
+    This is the binomial theorem. The combinations explain the coefficients: each term corresponds to choosing which
+    brackets contribute \(x\), and the order of that choice does not matter.
+  </p>
+</section>
+<hr />

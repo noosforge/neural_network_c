@@ -1,0 +1,29 @@
+<section id="beginning">
+  <span class="chapter-number">Chapter 01 — The beginning</span>
+  <h2>Everything begins with a prediction.</h2>
+  <p>
+    Imagine you are a real estate agent trying to predict the price of a house. You only know one thing: the size of the
+    house. You want to use that size to estimate its price.
+  </p>
+  <p>
+    We will begin with the simplest mathematical model: a straight line. Let \(x\) be the size of the house (in square
+    meters). Let \(w\) be the price per square meter. Let \(b\) be the base price of the land. Our prediction is \(y\):
+  </p>
+  <div class="equation">\[ y = wx+b \]</div>
+  <p>
+    Let's say a house is \(x=100\) square meters. You know from the market that each square meter is worth \(w=2\) (in
+    currency units), and the land itself is worth \(b=10\). Your prediction is:
+  </p>
+  <div class="equation">\[ y = 2(100)+10=210 \]</div>
+  <p>
+    But you look up the actual selling price, which we will call \(t\) (the target). The real price was \(250\). Your
+    prediction is off by \(250 - 210 = 40\). You have an error.
+  </p>
+  <p>This raises the central question of machine learning:</p>
+  <blockquote>How can we change \(w\) and \(b\) so that the next prediction is closer to the truth?</blockquote>
+  <p>
+    We cannot answer this by randomly guessing. We need to know how the prediction responds when we change \(w\). In
+    other words, we need the derivative.
+  </p>
+</section>
+<hr />

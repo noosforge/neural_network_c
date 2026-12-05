@@ -1,0 +1,30 @@
+<section id="softmax">
+  <span class="chapter-number">Chapter 12 — Turning scores into probabilities</span>
+  <h2>Why do we need softmax?</h2>
+  <p>
+    Imagine you are a judge at a dog show. You give three dogs a score: 10, 5, and 2. These are just raw numbers
+    (logits). They don't tell you the probability of each dog winning. The probabilities must add up to 1.
+  </p>
+  <p>
+    To turn scores into probabilities, we exponentiate every score (to make them positive) and divide by the sum. This
+    is Softmax.
+  </p>
+  <div class="equation">\[ \text{softmax}(x)_i = \frac{e^{x_i}}{\sum_j e^{x_j}} \]</div>
+  <p>
+    Because \(e^a \cdot e^b = e^{a+b}\), if you add a constant to every score, the constant cancels out. This is called
+    shift invariance. It allows us to subtract the maximum score before exponentiating to avoid the computer crashing
+    from overflow.
+  </p>
+  <h3>Cross-Entropy and the Jacobian</h3>
+  <p>
+    When we use Softmax with a Cross-Entropy loss, the gradient with respect to the scores simplifies beautifully to
+    just \(\text{softmax}(x) - \text{OneHot}(t)\).
+  </p>
+  <p>Why? Because Softmax is the derivative of the Log-Sum-Exp function. The math is a continuous chain rule:</p>
+  <div class="equation">\[ \boxed{\frac{\partial L}{\partial x_k} = p_k - t_k} \]</div>
+  <p>
+    The error is simply the predicted probability minus the true label. This is why softmax + cross-entropy is the
+    standard for classification.
+  </p>
+</section>
+<hr />

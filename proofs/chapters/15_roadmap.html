@@ -1,0 +1,173 @@
+<section id="roadmap">
+  <span class="chapter-number">Chapter 13 — Where the journey continues</span>
+  <h2>The mathematics is built. Now we can keep extending it.</h2>
+  <p>
+    The proofs above give us a foundation for understanding the main mathematical mechanisms of neural networks. They do
+    not yet cover every architecture, loss function, or optimizer. Those topics can be developed as a continuation of
+    the same story.
+  </p>
+  <p>
+    The checklist below is a roadmap, not a replacement for the derivations. Each item should eventually be studied with
+    the same approach: understand the problem, derive the mathematics, then connect it to implementation.
+  </p>
+
+  <div class="progress-wrap">
+    <span id="progress-text">0 of 30 topics completed</span>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="roadmap">
+    <div class="roadmap-group">
+      <h3>Part I — Activation functions</h3>
+      <label class="task">
+        <input type="checkbox" />
+        <span>ReLU: piecewise definition and derivative</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Leaky ReLU: why allow a small negative slope?</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Sigmoid: derive its derivative from the exponential function</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Tanh: relationship to sigmoid and its derivative</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>GELU: intuition and mathematical definition</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Compare activation functions: saturation, gradients, and range</span>
+      </label>
+    </div>
+
+    <div class="roadmap-group">
+      <h3>Part II — Forward propagation</h3>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Single neuron: weighted sum plus bias</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Activation after an affine transformation</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Multiple layers and composition of functions</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Batch dimensions and tensor shapes</span>
+      </label>
+    </div>
+
+    <div class="roadmap-group">
+      <h3>Part III — Loss functions</h3>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Mean squared error and its derivative</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Mean absolute error and its derivative</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Binary cross-entropy</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Multiclass cross-entropy</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Why logits are often used directly in stable loss implementations</span>
+      </label>
+    </div>
+
+    <div class="roadmap-group">
+      <h3>Part IV — Backpropagation in deeper networks</h3>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Computational graphs</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Local derivatives and the chain rule across many layers</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Backpropagation through matrix multiplication</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Backpropagation through activation functions</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Gradient checking with finite differences</span>
+      </label>
+    </div>
+
+    <div class="roadmap-group">
+      <h3>Part V — Optimization</h3>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Stochastic gradient descent</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Mini-batches and batch gradients</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Momentum and its recurrence</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>RMSProp and adaptive learning rates</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Adam: first and second moment estimates</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Learning-rate schedules and warmup</span>
+      </label>
+    </div>
+
+    <div class="roadmap-group">
+      <h3>Part VI — Probability and generalization</h3>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Random variables, expectation, and variance</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Probability distributions and likelihood</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Maximum likelihood estimation</span>
+      </label>
+      <label class="task">
+        <input type="checkbox" />
+        <span>Overfitting, underfitting, and regularization</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>How to use this document:</strong>
+    Read the narrative in order. Do not rush through a proof just because its final equation looks familiar. Try to
+    reproduce the reasoning on paper. Use the roadmap to track what you have completed as you continue beyond the
+    foundation.
+  </div>
+</section>

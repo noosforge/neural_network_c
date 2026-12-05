@@ -1,0 +1,22 @@
+<section id="vectors">
+  <span class="chapter-number">Chapter 07 — Many inputs, one model</span>
+  <h2>From a line to vectors and matrices</h2>
+  <p>
+    Real houses do not just have size. They have size, bedrooms, and age. If we wrote out every multiplication, it would
+    be a mess:
+  </p>
+  <div class="equation">\[ y = w_1x_1 + w_2x_2 + w_3x_3 + b \]</div>
+  <p>Package the inputs into a vector and the weights into another:</p>
+  <div class="equation">
+    \[ \mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}, \quad \mathbf{w} = \begin{bmatrix} w_1 \\ w_2 \\
+    w_3 \end{bmatrix} \]
+  </div>
+  <p>The prediction is the dot product of these two vectors:</p>
+  <div class="equation">\[ y = \mathbf{w}^T \mathbf{x} + b \]</div>
+  <p>
+    The dot product multiplies matching positions and adds them up. For this to work, the vectors must be the same
+    length. If one has three items and the other has four, the fourth item has nothing to pair with, and the operation
+    is undefined.
+  </p>
+</section>
+<hr />
