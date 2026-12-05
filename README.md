@@ -191,7 +191,7 @@ principles. The notes and proofs cover:
 
 ### Learning notes
 
--   [Math Notes (HTML)](./nn_proofs.html) --- derivations and
+-   [Math Notes (HTML)](https://noosforge.github.io/neural_network_c/proofs/) --- derivations and
     explanations, if this file is included in the repository.
 -   [Handwritten Proofs](https://drive.google.com/) --- replace this
     placeholder with the actual shared Google Drive link.
